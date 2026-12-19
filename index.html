@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ed">
+  <meta name="description" content="Darasimi Gallery — a little space for art, color, and inspiration.">
+  <title>Darasimi Gallery</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f3ed;
+      --ink: #20231f;
+      --muted: #77786e;
+      --accent: #bd563d;
+      --line: #dedbd2;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      width: min(1180px, calc(100% - 64px));
+      margin: 0 auto;
+    }
+
+    header {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -.7px;
+    }
+
+    .brand span { color: var(--accent); }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      font-size: 13px;
+      color: #55574f;
+    }
+
+    nav a:hover, .footer-link:hover { color: var(--accent); }
+
+    .contact-link {
+      padding: 11px 17px;
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      color: var(--ink);
+    }
+
+    .hero {
+      min-height: 500px;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      align-items: center;
+      gap: 40px;
+      padding: 65px 0 74px;
+    }
+
+    .eyebrow {
+      margin: 0 0 21px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 610px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(54px, 7.5vw, 94px);
+      font-weight: 400;
+      letter-spacing: -5px;
+      line-height: .98;
+    }
+
+    h1 em {
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .intro {
+      max-width: 390px;
+      margin: 25px 0 29px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 19px;
+      background: var(--ink);
+      color: white;
+      font-size: 13px;
+      transition: background .2s ease;
+    }
+
+    .button:hover { background: var(--accent); }
+
+    .hero-art {
+      position: relative;
+      height: 355px;
+      overflow: hidden;
+      background: #d3b39a;
+    }
+
+    .hero-art img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 55%;
+    }
+
+    .art-label {
+      position: absolute;
+      z-index: 1;
+      right: 18px;
+      bottom: 18px;
+      padding: 10px 13px;
+      background: rgba(246,243,237,.9);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 12px;
+      font-style: italic;
+    }
+
+    .hero-art .art-label {
+      box-shadow: 0 2px 12px rgba(0,0,0,.12);
+    }
+
+    .gallery-section {
+      padding: 60px 0 92px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin-bottom: 27px;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(34px, 4vw, 48px);
+      font-weight: 400;
+      letter-spacing: -1.5px;
+    }
+
+    .section-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .filter {
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: transparent;
+      color: #686961;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .filter[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: white;
+    }
+
+    .art-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .art-card { min-width: 0; }
+    .art-card[hidden] { display: none; }
+
+    .artwork {
+      position: relative;
+      height: 260px;
+      overflow: hidden;
+      background: #d3b39a;
+    }
+
+    .artwork-photo {
+      display: block;
+      width: 100%;
+      object-fit: cover;
+      object-position: center 55%;
+    }
+
+    .artwork::before, .artwork::after {
+      content: "";
+      position: absolute;
+      display: block;
+    }
+
+    .artwork-one {
+      background: linear-gradient(145deg, #d9c8ac 0 37%, #899080 37% 38%, #e6d9c1 38% 66%, #bd7658 66%);
+    }
+    .artwork-one::before {
+      width: 145px; height: 190px; left: 34%; top: 21%;
+      border-radius: 50% 50% 44% 44%; background: #a74d3b; transform: rotate(12deg);
+    }
+    .artwork-one::after {
+      width: 90px; height: 90px; right: 12%; top: 13%;
+      border-radius: 50%; background: #e4b770;
+    }
+
+    .artwork-two {
+      background: linear-gradient(120deg, #c2cbb7, #e6d6bc 54%, #d7a47f);
+    }
+    .artwork-two::before {
+      width: 200px; height: 200px; left: 25%; top: 24%;
+      border: 28px solid #475b4a; border-radius: 50%;
+      box-shadow: inset 0 0 0 18px #dca578;
+    }
+    .artwork-two::after {
+      width: 14px; height: 260px; left: 48%; top: 8%;
+      background: rgba(255,255,255,.42); transform: rotate(36deg);
+    }
+
+    .artwork-three {
+      background: linear-gradient(160deg, #dfc7a8 0 40%, #d78c68 40% 41%, #a9533f 41% 72%, #d9b99b 72%);
+    }
+    .artwork-three::before {
+      width: 175px; height: 175px; left: 30%; top: 18%;
+      border-radius: 50% 50% 8px 8px; background: #35493f; transform: rotate(-18deg);
+    }
+    .artwork-three::after {
+      width: 90px; height: 90px; right: 9%; bottom: -16px;
+      border-radius: 50%; background: #e9c78e;
+    }
+
+    .art-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding-top: 13px;
+    }
+
+    .art-meta h3 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      font-weight: 400;
+    }
+
+    .art-meta span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 25px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    @media (max-width: 700px) {
+      .wrap { width: min(100% - 36px, 540px); }
+      header { height: 70px; }
+      nav { gap: 15px; }
+      nav a:not(.contact-link) { display: none; }
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 34px;
+        padding: 58px 0 55px;
+      }
+      h1 { letter-spacing: -3px; }
+      .hero-art { height: 270px; }
+      .hero-art img { object-position: center 55%; }
+      .gallery-section { padding: 47px 0 65px; }
+      .section-heading { align-items: start; flex-direction: column; }
+      .art-grid { grid-template-columns: 1fr; gap: 26px; }
+      .artwork { height: 290px; }
+      .footer-inner { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="#" aria-label="Darasimi Gallery home">darasimi<span>.</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#gallery">Gallery</a>
+      <a href="#about">About</a>
+      <a class="contact-link" href="mailto:hello@darasimigallery.com">Say hello <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap" id="about">
+      <div>
+        <p class="eyebrow">Art, collected with care</p>
+        <h1>Welcome to<br><em>Darasimi</em><br>Gallery.</h1>
+        <p class="intro">A little space for beautiful things. Explore a considered collection of color, form, and everyday inspiration.</p>
+        <a class="button" href="#gallery">Explore the gallery <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art">
+        <img src="images/featured-attraction.png" alt="Darasimi wearing a blue plaid blazer, yellow trousers and black slides">
+        <span class="art-label">Featured attraction</span>
+      </div>
+    </section>
+
+    <section class="gallery-section" id="gallery">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Selected works</p>
+            <h2>Find a little inspiration.</h2>
+            <p class="section-note">A collection of pieces made to make you pause.</p>
+          </div>
+        </div>
+        <div class="filters" role="group" aria-label="Filter artwork">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">All works</button>
+          <button class="filter" type="button" data-filter="featured" aria-pressed="false">Featured</button>
+          <button class="filter" type="button" data-filter="abstract" aria-pressed="false">Abstract</button>
+          <button class="filter" type="button" data-filter="color" aria-pressed="false">Color studies</button>
+        </div>
+        <div class="art-grid">
+          <article class="art-card" data-category="featured">
+            <img class="artwork artwork-photo" src="images/featured-attraction.png" alt="Darasimi wearing a blue plaid blazer, yellow trousers and black slides">
+            <div class="art-meta"><h3>Formal Top, Quirky Slippers</h3><span>Featured portrait</span></div>
+          </article>
+          <article class="art-card" data-category="abstract">
+            <div class="artwork artwork-one" role="img" aria-label="Abstract shapes in terracotta, cream, and ochre"></div>
+            <div class="art-meta"><h3>Quiet Form</h3><span>Abstract</span></div>
+          </article>
+          <article class="art-card" data-category="color">
+            <div class="artwork artwork-two" role="img" aria-label="Circular forms in sage green and warm cream"></div>
+            <div class="art-meta"><h3>Soft Geometry</h3><span>Color study</span></div>
+          </article>
+          <article class="art-card" data-category="abstract">
+            <div class="artwork artwork-three" role="img" aria-label="Layered abstract shapes in earthy colors"></div>
+            <div class="art-meta"><h3>Sunday Shapes</h3><span>Abstract</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© 2026 Darasimi Gallery</span>
+      <a class="footer-link" href="mailto:hello@darasimigallery.com">Get in touch ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    const filterButtons = document.querySelectorAll(".filter");
+    const artworkCards = document.querySelectorAll(".art-card");
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const selectedFilter = button.dataset.filter;
+
+        filterButtons.forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === button));
+        });
+
+        artworkCards.forEach((card) => {
+          card.hidden = selectedFilter !== "all" && card.dataset.category !== selectedFilter;
+        });
+      });
+    });
+  </script>
+</body>
+</html>
